@@ -231,18 +231,25 @@ async function downloadPDF(){
         const removeButtons = document.querySelectorAll('.remove-btn');
         removeButtons.forEach(btn => btn.style.display = 'none');
         
-        const canvas = await html2canvas(element);
-        const imgData = canvas.toDataURL('image/png');
+        // High quality canvas conversion
+        const canvas = await html2canvas(element, {
+            scale: 3,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff'
+        });
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
         const pdf = new jsPDF({
             orientation: 'portrait',
             unit: 'mm',
-            format: 'a4'
+            format: 'a4',
+            compress: false
         });
         
         const imgWidth = 210;
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
         
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
         pdf.save('sticker-sheet.pdf');
         
         // Show remove buttons again
